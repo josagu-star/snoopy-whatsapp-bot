@@ -28,7 +28,6 @@ Este repositorio es un proyecto de portafolio. Los identificadores, números, do
 - Servidor con HTTPS (Apache o Nginx). En local: `php -S` + un túnel como ngrok.
 
 ## Arquitectura
-
 ```mermaid
 flowchart TD
   A[Cliente en WhatsApp] -->|mensaje| B[Meta Cloud API]
