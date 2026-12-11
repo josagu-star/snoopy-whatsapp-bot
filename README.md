@@ -222,7 +222,7 @@ Después de probar el correo en el servidor (`probar-correo.php?clave=TU_ADMIN_C
 
 ## Notas de seguridad
 
-- **No subas el `.env`** ni tokens, claves o datos de clientes a un repositorio. Este proyecto incluye un `.gitignore` para `.env`, `data/*.json`, `logs/` y `private/`.
+- **No subir el `.env`** ni tokens, claves o datos de clientes a un repositorio. Este proyecto incluye un `.gitignore` para `.env`, `data/*.json`, `logs/` y `private/`.
 - **Rota** el token de WhatsApp, `ADMIN_CLAVE`, `CRM_API_TOKEN` y las claves de turboSMTP si alguna vez se filtraron.
 - Deja `APP_SECRET` configurado en producción para validar **`X-Hub-Signature-256`**. Sin él, cualquiera que adivine la URL puede enviar eventos falsos.
 - `CRM_PANEL_DEMO=0` en producción. El token de la API del CRM es de servidor a servidor: no lo pongas en JavaScript.
