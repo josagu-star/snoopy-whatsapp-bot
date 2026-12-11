@@ -1,0 +1,12 @@
+# Apache: pasa la cabecera Authorization a PHP (si no, el token nunca llega).
+<IfModule mod_setenvif.c>
+    SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+# Solo los 7 endpoints son públicos; todo lo demás de crm/ está bloqueado por crm/.htaccess.
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
