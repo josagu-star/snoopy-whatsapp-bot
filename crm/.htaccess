@@ -1,0 +1,14 @@
+# Bloquea todo en crm/ (librerías, esquema.sql). Solo se abre crm/api/ y el panel de ejemplo.
+<IfModule mod_authz_core.c>
+    Require all denied
+    <FilesMatch "^panel-ejemplo\.(php|js)$">
+        Require all granted
+    </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+    <FilesMatch "^panel-ejemplo\.(php|js)$">
+        Allow from all
+    </FilesMatch>
+</IfModule>
