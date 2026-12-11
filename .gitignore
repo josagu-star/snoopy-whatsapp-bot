@@ -1,0 +1,22 @@
+# Secretos y entorno
+.env
+
+# Datos de conversaciones y demos (se crean en tiempo de ejecución)
+data/*
+!data/.gitkeep
+!data/.htaccess
+conversaciones/*.json
+crm_demo.json
+
+# Logs
+logs/*
+!logs/.gitkeep
+*.log
+
+# PIN de registro del número y secretos locales
+private/
+
+# Dependencias y archivos del sistema
+vendor/
+.DS_Store
+data-pruebas/
