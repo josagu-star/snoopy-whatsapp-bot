@@ -4,6 +4,8 @@ Bot de atención en WhatsApp escrito en **PHP puro** (sin frameworks ni Composer
 
 Este repositorio es un proyecto de portafolio. Los identificadores, números, dominios y claves que aparecen aquí son **ficticios**; para usarlo hay que copiar `.env.example` a `.env` y poner las credenciales propias.
 
+También incluye un [servidor MCP](mcp-server/README.md) en PHP: expone el envío de textos y plantillas, el listado de plantillas de la cuenta y la lectura de conversaciones y handoffs como herramientas de un asistente (Claude Desktop o Cursor), por stdio, sin tocar el webhook.
+
 **Autor:** José Ángel Agustín
 
 ## Funciones
@@ -16,7 +18,8 @@ Este repositorio es un proyecto de portafolio. Los identificadores, números, do
 - **Inactividad:** un cron pregunta una sola vez «¿Sigues ahí?» y, si no hay respuesta, cierra la conversación una sola vez.
 - **Módulo CRM opcional** (apagado por defecto): los asesores atienden desde un panel, con persistencia en SQL Server (`pdo_sqlsrv`), en una API HTTP propia o en un JSON de demostración.
 - Reenvío opcional del texto libre a un asistente de IA (desactivado por defecto).
-- Suite de pruebas locales (`probar-menu.php`) que no llama a Graph API.
+- **Servidor MCP** opcional (`mcp-server/`): las mismas operaciones de envío, plantillas y lectura de conversaciones, como herramientas de un asistente. No forma parte del webhook.
+- Suite de pruebas locales (`probar-menu.php`) que no llama a Graph API. El servidor MCP tiene la suya (`php mcp-server/probar.php`).
 
 ## Stack
 
@@ -75,6 +78,7 @@ flowchart TD
 | `inactividad.php` | Cron: un aviso de «¿Sigues ahí?» y un cierre si no hay respuesta. |
 | `crm/` | Chat del CRM (opcional): `esquema.sql`, `bd.php`, `hooks.php`, `api/` (incluye plantillas) y `panel-ejemplo.php`. |
 | `probar-menu.php` | Pruebas locales de la lógica, sin llamar a Graph. **No lo dejes público.** |
+| [`mcp-server/`](mcp-server/README.md) | Servidor MCP (stdio) que expone el bot como herramientas de un asistente. PHP 8.1+, sin Composer. |
 | `debug.php` | Diagnóstico puntual. **No lo dejes público.** |
 | `data/` | JSON de conversaciones (protegido con `.htaccess`). |
 | `logs/` | `whatsapp.log` y los `wamid` ya procesados. |
@@ -209,19 +213,33 @@ Reglas de estado:
 
 El panel de ejemplo (`CRM_PANEL_DEMO=1`) no tiene login: úsalo solo en pruebas y déjalo en `0` después.
 
+## Servidor MCP
+
+Un asistente de escritorio puede usar la cuenta de WhatsApp como herramientas: enviar un texto (solo dentro de la ventana de 24 horas), enviar una plantilla aprobada, listar las plantillas de la WABA con su estado, y leer las conversaciones o los handoffs a un asesor que el bot ya guarda. El proceso habla [MCP](https://modelcontextprotocol.io) por stdin/stdout. No abre un puerto y no sustituye a `webhook.php`.
+
+La guía de variables, el JSON para Claude Desktop y Cursor, los prompts de ejemplo y el porqué de no usar el SDK oficial están en [mcp-server/README.md](mcp-server/README.md).
+
+```bash
+php mcp-server/probar.php
+```
+
+Esa suite no llama a Graph. Comprueba el saludo del protocolo y `tools/list`.
+
 ## Pruebas
 
 La suite cubre el menú, el modo asesor, la plantilla `aviso_asesor`, la inactividad, el flujo de perfil (SMS y correo), la firma del webhook y el CRM en modo archivo/HTTP simulado. No llama a Graph ni a turboSMTP reales.
 
 ```bash
 php probar-menu.php
+php mcp-server/probar.php
 ```
 
 Después de probar el correo en el servidor (`probar-correo.php?clave=TU_ADMIN_CLAVE`), **borra ese archivo**. Tampoco dejes públicos `probar-menu.php` ni `debug.php`.
 
 ## Notas de seguridad
 
-- **No subir el `.env`** ni tokens, claves o datos de clientes a un repositorio. Este proyecto incluye un `.gitignore` para `.env`, `data/*.json`, `logs/` y `private/`.
+- **No subir el `.env`** ni tokens, claves o datos de clientes a un repositorio. Este proyecto incluye un `.gitignore` para `.env`, `data/*.json`, `logs/` y `private/`. El `.env` de `mcp-server/` tampoco se sube: el servidor MCP usa las mismas credenciales.
+- El servidor MCP puede enviar mensajes reales y leer conversaciones. Regístralo solo en el asistente de quien opera el bot, no en el que contesta solo a los clientes. `mcp-server/server.php` no debe quedar público (en Apache lo niega su `.htaccess`; en Nginx bloquea `/mcp-server/`).
 - **Rota** el token de WhatsApp, `ADMIN_CLAVE`, `CRM_API_TOKEN` y las claves de turboSMTP si alguna vez se filtraron.
 - Deja `APP_SECRET` configurado en producción para validar **`X-Hub-Signature-256`**. Sin él, cualquiera que adivine la URL puede enviar eventos falsos.
 - `CRM_PANEL_DEMO=0` en producción. El token de la API del CRM es de servidor a servidor: no lo pongas en JavaScript.
